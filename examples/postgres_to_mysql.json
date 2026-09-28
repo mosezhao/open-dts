@@ -1,0 +1,34 @@
+{
+  "source": {
+    "type": "postgres",
+    "host": "db-server.local",
+    "port": 5432,
+    "user": "postgres",
+    "password": "source_pwd",
+    "database": "old_system",
+    "ssl_mode": "require"
+  },
+  "target": {
+    "type": "mysql",
+    "host": "mysql-new.local",
+    "port": 3306,
+    "user": "root",
+    "password": "target_pwd",
+    "database": "new_system",
+    "ssl_mode": "preferred"
+  },
+  "include_tables": [
+    "customers",
+    "customer_addresses",
+    "orders",
+    "order_items",
+    "payments"
+  ],
+  "batch_size": 3000,
+  "workers": 6,
+  "skip_schema_sync": false,
+  "skip_data_sync": false,
+  "skip_verify": false,
+  "auto_repair": true,
+  "report_file": "pg_to_mysql_report.json"
+}

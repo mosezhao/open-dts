@@ -1,0 +1,37 @@
+{
+  "source": {
+    "type": "mysql",
+    "host": "bj-cynosdbmysql-grp-e61rym0s.sql.tencentcdb.com",
+    "port": 21104,
+    "user": "we",
+    "password": "WE@2026ok",
+    "database": "yt_yhw",
+    "ssl_mode": "disable"
+  },
+  "target": {
+    "type": "mysql",
+    "host": "bj-cynosdbmysql-grp-e61rym0s.sql.tencentcdb.com",
+    "port": 21104,
+    "user": "we",
+    "password": "WE@2026ok",
+    "database": "yt_cold",
+    "ssl_mode": "disable"
+  },
+  "include_tables": [],
+  "exclude_tables": ["w_news"],
+  "batch_size": 1000,
+  "workers": 4,
+  "skip_schema_sync": false,
+  "skip_data_sync": false,
+  "skip_verify": false,
+  "auto_repair": true,
+  "report_file": "migration_report.json",
+  "schema_migrate": {
+    "enable_alter_existing": true,
+    "backup_dir": "",
+    "skip_drop_column": true,
+    "skip_drop_index": false,
+    "skip_drop_foreign_key": false,
+    "dry_run": false
+  }
+}
