@@ -1,0 +1,29 @@
+{
+  "source": {
+    "type": "postgres",
+    "host": "localhost",
+    "port": 5432,
+    "user": "postgres",
+    "password": "your_password",
+    "database": "source_db",
+    "ssl_mode": "disable"
+  },
+  "target": {
+    "type": "postgres",
+    "host": "localhost",
+    "port": 5432,
+    "user": "postgres",
+    "password": "your_password",
+    "database": "target_db",
+    "ssl_mode": "disable"
+  },
+  "include_tables": ["users", "orders", "products"],
+  "exclude_tables": [],
+  "batch_size": 2000,
+  "workers": 8,
+  "skip_schema_sync": false,
+  "skip_data_sync": false,
+  "skip_verify": false,
+  "auto_repair": true,
+  "report_file": "migration_report_postgres.json"
+}

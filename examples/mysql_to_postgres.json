@@ -1,0 +1,29 @@
+{
+  "source": {
+    "type": "mysql",
+    "host": "192.168.1.100",
+    "port": 3306,
+    "user": "export_user",
+    "password": "mysql_pwd",
+    "database": "production",
+    "ssl_mode": "disable"
+  },
+  "target": {
+    "type": "postgres",
+    "host": "192.168.1.200",
+    "port": 5432,
+    "user": "import_user",
+    "password": "pg_pwd",
+    "database": "warehouse",
+    "ssl_mode": "disable"
+  },
+  "include_tables": [],
+  "exclude_tables": ["migration_logs", "temp_*"],
+  "batch_size": 5000,
+  "workers": 10,
+  "skip_schema_sync": false,
+  "skip_data_sync": false,
+  "skip_verify": false,
+  "auto_repair": true,
+  "report_file": "mysql_to_pg_report.json"
+}

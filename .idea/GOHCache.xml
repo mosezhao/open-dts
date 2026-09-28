@@ -1,0 +1,533 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="GoORMHelperCache">
+    <option name="schemaMapping">
+      <map>
+        <entry key="ChunkImportStat">
+          <value>
+            <set>
+              <option value="file://$PROJECT_DIR$/internal/dump/dump.go" />
+            </set>
+          </value>
+        </entry>
+        <entry key="ChunkInfo">
+          <value>
+            <set>
+              <option value="file://$PROJECT_DIR$/internal/dump/dump.go" />
+            </set>
+          </value>
+        </entry>
+        <entry key="Column">
+          <value>
+            <set>
+              <option value="file://$PROJECT_DIR$/internal/schema/types.go" />
+            </set>
+          </value>
+        </entry>
+        <entry key="ColumnDiff">
+          <value>
+            <set>
+              <option value="file://$PROJECT_DIR$/internal/schema/migrator.go" />
+            </set>
+          </value>
+        </entry>
+        <entry key="DBConfig">
+          <value>
+            <set>
+              <option value="file://$PROJECT_DIR$/internal/config/config.go" />
+            </set>
+          </value>
+        </entry>
+        <entry key="DataSyncResult">
+          <value>
+            <set>
+              <option value="file://$PROJECT_DIR$/internal/sync/sync.go" />
+            </set>
+          </value>
+        </entry>
+        <entry key="DataSynchronizer">
+          <value>
+            <set>
+              <option value="file://$PROJECT_DIR$/internal/sync/sync.go" />
+            </set>
+          </value>
+        </entry>
+        <entry key="Database">
+          <value>
+            <set>
+              <option value="file://$PROJECT_DIR$/internal/database/database.go" />
+            </set>
+          </value>
+        </entry>
+        <entry key="DumpImporter">
+          <value>
+            <set>
+              <option value="file://$PROJECT_DIR$/internal/dump/dump.go" />
+            </set>
+          </value>
+        </entry>
+        <entry key="DumpResult">
+          <value>
+            <set>
+              <option value="file://$PROJECT_DIR$/internal/dump/dump.go" />
+            </set>
+          </value>
+        </entry>
+        <entry key="DumpSyncResult">
+          <value>
+            <set>
+              <option value="file://$PROJECT_DIR$/internal/sync/sync.go" />
+            </set>
+          </value>
+        </entry>
+        <entry key="ForeignKey">
+          <value>
+            <set>
+              <option value="file://$PROJECT_DIR$/internal/schema/types.go" />
+            </set>
+          </value>
+        </entry>
+        <entry key="ForeignKeyDiff">
+          <value>
+            <set>
+              <option value="file://$PROJECT_DIR$/internal/schema/migrator.go" />
+            </set>
+          </value>
+        </entry>
+        <entry key="ImportResult">
+          <value>
+            <set>
+              <option value="file://$PROJECT_DIR$/internal/dump/dump.go" />
+            </set>
+          </value>
+        </entry>
+        <entry key="Index">
+          <value>
+            <set>
+              <option value="file://$PROJECT_DIR$/internal/schema/types.go" />
+            </set>
+          </value>
+        </entry>
+        <entry key="IndexDiff">
+          <value>
+            <set>
+              <option value="file://$PROJECT_DIR$/internal/schema/migrator.go" />
+            </set>
+          </value>
+        </entry>
+        <entry key="MigrationReport">
+          <value>
+            <set>
+              <option value="file://$PROJECT_DIR$/internal/report/report.go" />
+            </set>
+          </value>
+        </entry>
+        <entry key="Migrator">
+          <value>
+            <set>
+              <option value="file://$PROJECT_DIR$/internal/schema/migrator.go" />
+            </set>
+          </value>
+        </entry>
+        <entry key="MigratorConfig">
+          <value>
+            <set>
+              <option value="file://$PROJECT_DIR$/internal/schema/migrator.go" />
+            </set>
+          </value>
+        </entry>
+        <entry key="MySQLExtractor">
+          <value>
+            <set>
+              <option value="file://$PROJECT_DIR$/internal/schema/extractor.go" />
+            </set>
+          </value>
+        </entry>
+        <entry key="PostgresExtractor">
+          <value>
+            <set>
+              <option value="file://$PROJECT_DIR$/internal/schema/extractor.go" />
+            </set>
+          </value>
+        </entry>
+        <entry key="RepairResult">
+          <value>
+            <set>
+              <option value="file://$PROJECT_DIR$/internal/repair/repair.go" />
+            </set>
+          </value>
+        </entry>
+        <entry key="Repairer">
+          <value>
+            <set>
+              <option value="file://$PROJECT_DIR$/internal/repair/repair.go" />
+            </set>
+          </value>
+        </entry>
+        <entry key="Reporter">
+          <value>
+            <set>
+              <option value="file://$PROJECT_DIR$/internal/report/report.go" />
+            </set>
+          </value>
+        </entry>
+        <entry key="RowDiff">
+          <value>
+            <set>
+              <option value="file://$PROJECT_DIR$/internal/verify/verify.go" />
+            </set>
+          </value>
+        </entry>
+        <entry key="SQLiteExtractor">
+          <value>
+            <set>
+              <option value="file://$PROJECT_DIR$/internal/schema/extractor.go" />
+            </set>
+          </value>
+        </entry>
+        <entry key="SchemaBackup">
+          <value>
+            <set>
+              <option value="file://$PROJECT_DIR$/internal/schema/migrator.go" />
+            </set>
+          </value>
+        </entry>
+        <entry key="SchemaMigrateOptions">
+          <value>
+            <set>
+              <option value="file://$PROJECT_DIR$/internal/config/config.go" />
+            </set>
+          </value>
+        </entry>
+        <entry key="SchemaMigrateResult">
+          <value>
+            <set>
+              <option value="file://$PROJECT_DIR$/internal/schema/migrator.go" />
+            </set>
+          </value>
+        </entry>
+        <entry key="SchemaSyncResult">
+          <value>
+            <set>
+              <option value="file://$PROJECT_DIR$/internal/schema/types.go" />
+            </set>
+          </value>
+        </entry>
+        <entry key="Summary">
+          <value>
+            <set>
+              <option value="file://$PROJECT_DIR$/internal/report/report.go" />
+            </set>
+          </value>
+        </entry>
+        <entry key="SyncConfig">
+          <value>
+            <set>
+              <option value="file://$PROJECT_DIR$/internal/config/config.go" />
+            </set>
+          </value>
+        </entry>
+        <entry key="Synchronizer">
+          <value>
+            <set>
+              <option value="file://$PROJECT_DIR$/internal/schema/synchronizer.go" />
+            </set>
+          </value>
+        </entry>
+        <entry key="TableDiff">
+          <value>
+            <set>
+              <option value="file://$PROJECT_DIR$/internal/schema/migrator.go" />
+            </set>
+          </value>
+        </entry>
+        <entry key="TableReport">
+          <value>
+            <set>
+              <option value="file://$PROJECT_DIR$/internal/report/report.go" />
+            </set>
+          </value>
+        </entry>
+        <entry key="TableSchema">
+          <value>
+            <set>
+              <option value="file://$PROJECT_DIR$/internal/schema/types.go" />
+            </set>
+          </value>
+        </entry>
+        <entry key="Task">
+          <value>
+            <set>
+              <option value="file://$PROJECT_DIR$/internal/task/task.go" />
+            </set>
+          </value>
+        </entry>
+        <entry key="Verifier">
+          <value>
+            <set>
+              <option value="file://$PROJECT_DIR$/internal/verify/verify.go" />
+            </set>
+          </value>
+        </entry>
+        <entry key="VerifyResult">
+          <value>
+            <set>
+              <option value="file://$PROJECT_DIR$/internal/verify/verify.go" />
+            </set>
+          </value>
+        </entry>
+        <entry key="chunkBoundary">
+          <value>
+            <set>
+              <option value="file://$PROJECT_DIR$/internal/verify/verify.go" />
+            </set>
+          </value>
+        </entry>
+        <entry key="rowSignature">
+          <value>
+            <set>
+              <option value="file://$PROJECT_DIR$/internal/verify/verify.go" />
+            </set>
+          </value>
+        </entry>
+      </map>
+    </option>
+    <option name="scannedPathMapping">
+      <map>
+        <entry key="file://$PROJECT_DIR$/internal/config/config.go">
+          <value>
+            <ScannedPath>
+              <option name="lastModified" value="1786949006079" />
+              <option name="schema">
+                <list>
+                  <option value="DBConfig" />
+                  <option value="SchemaMigrateOptions" />
+                  <option value="SyncConfig" />
+                </list>
+              </option>
+            </ScannedPath>
+          </value>
+        </entry>
+        <entry key="file://$PROJECT_DIR$/internal/config/loader.go">
+          <value>
+            <ScannedPath>
+              <option name="lastModified" value="1786949006088" />
+            </ScannedPath>
+          </value>
+        </entry>
+        <entry key="file://$PROJECT_DIR$/internal/database/database.go">
+          <value>
+            <ScannedPath>
+              <option name="lastModified" value="1786949006107" />
+              <option name="schema">
+                <list>
+                  <option value="Database" />
+                </list>
+              </option>
+            </ScannedPath>
+          </value>
+        </entry>
+        <entry key="file://$PROJECT_DIR$/internal/dump/dump.go">
+          <value>
+            <ScannedPath>
+              <option name="lastModified" value="1786949006182" />
+              <option name="schema">
+                <list>
+                  <option value="DumpResult" />
+                  <option value="ChunkInfo" />
+                  <option value="ImportResult" />
+                  <option value="ChunkImportStat" />
+                  <option value="DumpImporter" />
+                </list>
+              </option>
+            </ScannedPath>
+          </value>
+        </entry>
+        <entry key="file://$PROJECT_DIR$/internal/repair/repair.go">
+          <value>
+            <ScannedPath>
+              <option name="lastModified" value="1786949006294" />
+              <option name="schema">
+                <list>
+                  <option value="RepairResult" />
+                  <option value="Repairer" />
+                </list>
+              </option>
+            </ScannedPath>
+          </value>
+        </entry>
+        <entry key="file://$PROJECT_DIR$/internal/report/report.go">
+          <value>
+            <ScannedPath>
+              <option name="lastModified" value="1786949006353" />
+              <option name="schema">
+                <list>
+                  <option value="TableReport" />
+                  <option value="MigrationReport" />
+                  <option value="Summary" />
+                  <option value="Reporter" />
+                </list>
+              </option>
+            </ScannedPath>
+          </value>
+        </entry>
+        <entry key="file://$PROJECT_DIR$/internal/schema/extractor.go">
+          <value>
+            <ScannedPath>
+              <option name="lastModified" value="1786949006391" />
+              <option name="schema">
+                <list>
+                  <option value="MySQLExtractor" />
+                  <option value="PostgresExtractor" />
+                  <option value="SQLiteExtractor" />
+                </list>
+              </option>
+            </ScannedPath>
+          </value>
+        </entry>
+        <entry key="file://$PROJECT_DIR$/internal/schema/migrator.go">
+          <value>
+            <ScannedPath>
+              <option name="lastModified" value="1786949006535" />
+              <option name="schema">
+                <list>
+                  <option value="ColumnDiff" />
+                  <option value="IndexDiff" />
+                  <option value="ForeignKeyDiff" />
+                  <option value="TableDiff" />
+                  <option value="SchemaBackup" />
+                  <option value="SchemaMigrateResult" />
+                  <option value="MigratorConfig" />
+                  <option value="Migrator" />
+                </list>
+              </option>
+            </ScannedPath>
+          </value>
+        </entry>
+        <entry key="file://$PROJECT_DIR$/internal/schema/synchronizer.go">
+          <value>
+            <ScannedPath>
+              <option name="lastModified" value="1786949006565" />
+              <option name="schema">
+                <list>
+                  <option value="Synchronizer" />
+                </list>
+              </option>
+            </ScannedPath>
+          </value>
+        </entry>
+        <entry key="file://$PROJECT_DIR$/internal/schema/types.go">
+          <value>
+            <ScannedPath>
+              <option name="lastModified" value="1786949006581" />
+              <option name="schema">
+                <list>
+                  <option value="Column" />
+                  <option value="Index" />
+                  <option value="ForeignKey" />
+                  <option value="TableSchema" />
+                  <option value="SchemaSyncResult" />
+                </list>
+              </option>
+            </ScannedPath>
+          </value>
+        </entry>
+        <entry key="file://$PROJECT_DIR$/internal/sync/sync.go">
+          <value>
+            <ScannedPath>
+              <option name="lastModified" value="1786949006603" />
+              <option name="schema">
+                <list>
+                  <option value="DataSyncResult" />
+                  <option value="DataSynchronizer" />
+                  <option value="DumpSyncResult" />
+                </list>
+              </option>
+            </ScannedPath>
+          </value>
+        </entry>
+        <entry key="file://$PROJECT_DIR$/internal/task/task.go">
+          <value>
+            <ScannedPath>
+              <option name="lastModified" value="1786949006620" />
+              <option name="schema">
+                <list>
+                  <option value="Task" />
+                </list>
+              </option>
+            </ScannedPath>
+          </value>
+        </entry>
+        <entry key="file://$PROJECT_DIR$/internal/verify/verify.go">
+          <value>
+            <ScannedPath>
+              <option name="lastModified" value="1786949006666" />
+              <option name="schema">
+                <list>
+                  <option value="RowDiff" />
+                  <option value="VerifyResult" />
+                  <option value="Verifier" />
+                  <option value="rowSignature" />
+                  <option value="chunkBoundary" />
+                </list>
+              </option>
+            </ScannedPath>
+          </value>
+        </entry>
+        <entry key="file://$PROJECT_DIR$/main.go">
+          <value>
+            <ScannedPath>
+              <option name="lastModified" value="1786949006678" />
+            </ScannedPath>
+          </value>
+        </entry>
+      </map>
+    </option>
+    <option name="tableStructMapping">
+      <map>
+        <entry key="chunk_boundary" value="chunkBoundary" />
+        <entry key="chunk_import_stat" value="ChunkImportStat" />
+        <entry key="chunk_info" value="ChunkInfo" />
+        <entry key="column" value="Column" />
+        <entry key="column_diff" value="ColumnDiff" />
+        <entry key="data_sync_result" value="DataSyncResult" />
+        <entry key="data_synchronizer" value="DataSynchronizer" />
+        <entry key="database" value="Database" />
+        <entry key="db_config" value="DBConfig" />
+        <entry key="dump_importer" value="DumpImporter" />
+        <entry key="dump_result" value="DumpResult" />
+        <entry key="dump_sync_result" value="DumpSyncResult" />
+        <entry key="foreign_key" value="ForeignKey" />
+        <entry key="foreign_key_diff" value="ForeignKeyDiff" />
+        <entry key="import_result" value="ImportResult" />
+        <entry key="index" value="Index" />
+        <entry key="index_diff" value="IndexDiff" />
+        <entry key="migration_report" value="MigrationReport" />
+        <entry key="migrator" value="Migrator" />
+        <entry key="migrator_config" value="MigratorConfig" />
+        <entry key="my_sql_extractor" value="MySQLExtractor" />
+        <entry key="postgres_extractor" value="PostgresExtractor" />
+        <entry key="repair_result" value="RepairResult" />
+        <entry key="repairer" value="Repairer" />
+        <entry key="reporter" value="Reporter" />
+        <entry key="row_diff" value="RowDiff" />
+        <entry key="row_signature" value="rowSignature" />
+        <entry key="schema_backup" value="SchemaBackup" />
+        <entry key="schema_migrate_options" value="SchemaMigrateOptions" />
+        <entry key="schema_migrate_result" value="SchemaMigrateResult" />
+        <entry key="schema_sync_result" value="SchemaSyncResult" />
+        <entry key="sq_lite_extractor" value="SQLiteExtractor" />
+        <entry key="summary" value="Summary" />
+        <entry key="sync_config" value="SyncConfig" />
+        <entry key="synchronizer" value="Synchronizer" />
+        <entry key="table_diff" value="TableDiff" />
+        <entry key="table_report" value="TableReport" />
+        <entry key="table_schema" value="TableSchema" />
+        <entry key="task" value="Task" />
+        <entry key="verifier" value="Verifier" />
+        <entry key="verify_result" value="VerifyResult" />
+      </map>
+    </option>
+    <option name="lastTimeChecked" value="1790582230311" />
+  </component>
+</project>

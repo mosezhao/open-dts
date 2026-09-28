@@ -1,0 +1,19 @@
+{
+  "source": {
+    "type": "sqlite",
+    "file": "./source.db"
+  },
+  "target": {
+    "type": "sqlite",
+    "file": "./target.db"
+  },
+  "include_tables": [],
+  "exclude_tables": [],
+  "batch_size": 500,
+  "workers": 2,
+  "skip_schema_sync": false,
+  "skip_data_sync": false,
+  "skip_verify": false,
+  "auto_repair": true,
+  "report_file": "sqlite_migration_report.json"
+}

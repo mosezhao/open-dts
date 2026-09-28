@@ -1,0 +1,29 @@
+{
+  "source": {
+    "type": "mysql",
+    "host": "localhost",
+    "port": 3306,
+    "user": "root",
+    "password": "your_password",
+    "database": "source_db",
+    "ssl_mode": "disable"
+  },
+  "target": {
+    "type": "mysql",
+    "host": "localhost",
+    "port": 3306,
+    "user": "root",
+    "password": "your_password",
+    "database": "target_db",
+    "ssl_mode": "disable"
+  },
+  "include_tables": [],
+  "exclude_tables": ["w_news"],
+  "batch_size": 1000,
+  "workers": 4,
+  "skip_schema_sync": false,
+  "skip_data_sync": false,
+  "skip_verify": false,
+  "auto_repair": true,
+  "report_file": "migration_report.json"
+}
