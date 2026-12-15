@@ -65,7 +65,7 @@ go build -o dts.exe .
 
 ### 2. 准备配置文件
 
-复制 `examples/` 下的示例配置，修改为你自己的数据库连接信息：
+复制 `configs/` 下的示例配置，修改为你自己的数据库连接信息：
 
 ```json
 {
@@ -102,7 +102,7 @@ go build -o dts.exe .
 ### 3. 运行迁移
 
 ```bash
-dts.exe -config examples/mysql_to_postgres.json
+dts.exe -config syncConfig.json
 ```
 
 ## 配置文件说明
