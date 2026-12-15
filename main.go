@@ -112,6 +112,30 @@ func main() {
 	}
 	fmt.Println()
 
+	// 步骤 2.5：Postgres 枚举类型同步（必须在逐表建表之前完成）
+	if !cfg.SkipSchemaSync && cfg.Source.Type == "postgres" && cfg.Target.Type == "postgres" {
+		fmt.Println("> 步骤 3/5: 同步 Postgres 枚举类型...")
+		enumResult := schema.SyncEnumTypes(srcDB, tgtDB)
+		if enumResult.Error != "" {
+			fmt.Printf("  枚举同步警告: %v\n", enumResult.Error)
+		} else if len(enumResult.Created) > 0 || len(enumResult.Altered) > 0 {
+			parts := []string{}
+			if len(enumResult.Created) > 0 {
+				parts = append(parts, fmt.Sprintf("新建 %d", len(enumResult.Created)))
+			}
+			if len(enumResult.Altered) > 0 {
+				parts = append(parts, fmt.Sprintf("扩展 %d", len(enumResult.Altered)))
+			}
+			fmt.Printf("  ✓ 枚举同步成功: %s\n", strings.Join(parts, ", "))
+		} else {
+			fmt.Printf("  ✓ 枚举同步成功: %d 个类型均已一致\n", enumResult.EnumCount)
+		}
+		for _, sql := range enumResult.ExecutedSQL {
+			fmt.Printf("    DDL: %s\n", sql)
+		}
+		fmt.Println()
+	}
+
 	reporter := report.NewReporter(cfg.Source.Type, cfg.Target.Type, cfg.Source.Database, cfg.Target.Database)
 
 	schemaSync := schema.NewSynchronizer(srcDB, tgtDB)

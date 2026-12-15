@@ -2,6 +2,7 @@ package schema
 
 import (
 	"fmt"
+	"strings"
 
 	"github.com/mosezhao/open-dts/internal/database"
 )
@@ -193,6 +194,7 @@ func (e *PostgresExtractor) GetTableSchema(tableName string) (*TableSchema, erro
 		SELECT 
 			c.column_name, 
 			c.data_type,
+			c.udt_name,
 			c.is_nullable,
 			c.column_default,
 			c.ordinal_position,
@@ -212,8 +214,19 @@ func (e *PostgresExtractor) GetTableSchema(tableName string) (*TableSchema, erro
 		var col Column
 		var nullable, defStr interface{}
 		var maxLen, prec, scale interface{}
-		if err := colRows.Scan(&col.Name, &col.Type, &nullable, &defStr, &col.Length, &maxLen, &prec, &scale); err != nil {
+		var udtName string
+		var rawType string
+		if err := colRows.Scan(&col.Name, &rawType, &udtName, &nullable, &defStr, &col.Length, &maxLen, &prec, &scale); err != nil {
 			return nil, err
+		}
+		// data_type 为 ARRAY 时，udt_name 以 _ 开头表示底层元素类型（如 _text → text[]）
+		if strings.EqualFold(rawType, "ARRAY") && strings.HasPrefix(udtName, "_") {
+			col.Type = udtName[1:] + "[]"
+		} else if strings.EqualFold(rawType, "USER-DEFINED") && udtName != "" {
+			// 自定义类型（枚举、复合类型等），udt_name 是实际类型名
+			col.Type = udtName
+		} else {
+			col.Type = rawType
 		}
 		if nullable == "YES" {
 			col.Nullable = true

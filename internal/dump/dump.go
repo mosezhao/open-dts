@@ -124,13 +124,13 @@ func (d *DumpImporter) DumpTableWithPK(db *database.Database, tableName string, 
 		orderClause = " ORDER BY " + quotedCols[0]
 	}
 
-	baseSelect := fmt.Sprintf("SELECT %s FROM %s%s%s%s", colList, quoter, tableName, quoter, orderClause)
+	baseSelectNoOrder := fmt.Sprintf("SELECT %s FROM %s%s%s", colList, quoter, tableName, quoter)
+	baseSelect := baseSelectNoOrder + orderClause
 
 	formatChunkFile := func(chunkNo int) string {
 		return fmt.Sprintf("%s_chunk_%06d.sql", outPathPrefix, chunkNo)
 	}
 
-	pkPlaceholder := getPlaceholder(db.Type, 1)
 	var lastPKVal interface{}
 	lastPKVal = nil
 
@@ -147,24 +147,19 @@ func (d *DumpImporter) DumpTableWithPK(db *database.Database, tableName string, 
 
 		if useCursor && chunkNo > 1 && lastPKVal != nil {
 			pkQuoted := fmt.Sprintf("%s%s%s", quoter, pkCols[0], quoter)
-			whereSQL := fmt.Sprintf(" WHERE %s > %s", pkQuoted, pkPlaceholder)
-			limitSQL := fmt.Sprintf(" LIMIT %s", pkPlaceholder)
-			fullSQL := baseSelect + whereSQL + orderClause + " LIMIT " + strconv.Itoa(d.ChunkSize)
-			if db.Type == "postgres" {
-				fullSQL = baseSelect + whereSQL + orderClause + fmt.Sprintf(" LIMIT $1")
-				chunkRows, qerr = db.DB.Query(fullSQL, lastPKVal)
-			} else if db.Type == "sqlite" {
-				fullSQL = baseSelect + whereSQL + orderClause + " LIMIT ?"
-				chunkRows, qerr = db.DB.Query(fullSQL, lastPKVal)
-			} else {
-				limitClause := " LIMIT ?"
-				if strings.Contains(fullSQL, limitClause) {
-				}
-				fullSQL = baseSelect + whereSQL + orderClause + " LIMIT ?"
-				chunkRows, qerr = db.DB.Query(fullSQL, lastPKVal, d.ChunkSize)
-				_ = fullSQL
+			var fullSQL string
+			var qargs []interface{}
+			switch db.Type {
+			case "postgres":
+				fullSQL = fmt.Sprintf("%s WHERE %s > $1%s LIMIT $2",
+					baseSelectNoOrder, pkQuoted, orderClause)
+				qargs = []interface{}{lastPKVal, d.ChunkSize}
+			default:
+				fullSQL = fmt.Sprintf("%s WHERE %s > ?%s LIMIT ?",
+					baseSelectNoOrder, pkQuoted, orderClause)
+				qargs = []interface{}{lastPKVal, d.ChunkSize}
 			}
-			_ = limitSQL
+			chunkRows, qerr = db.DB.Query(fullSQL, qargs...)
 		} else {
 			var fullSQL string
 			if db.Type == "postgres" {
@@ -410,11 +405,15 @@ func formatLiteral(v interface{}, colType, srcDBType string) string {
 	if v == nil {
 		return "NULL"
 	}
+	escape := escapeStringLiteral
+	if srcDBType == "postgres" {
+		escape = escapeStringLiteralPostgres
+	}
 	switch val := v.(type) {
 	case []byte:
-		return escapeStringLiteral(string(val))
+		return escape(string(val))
 	case string:
-		return escapeStringLiteral(val)
+		return escape(val)
 	case time.Time:
 		if val.IsZero() {
 			return "NULL"
@@ -513,6 +512,28 @@ func escapeStringLiteral(s string) string {
 		case '\x1a':
 			b.WriteString("\\Z")
 		default:
+			b.WriteByte(c)
+		}
+	}
+	b.WriteByte('\'')
+	return b.String()
+}
+
+// escapeStringLiteralPostgres 专为 Postgres 设计的字符串字面量转义。
+// Postgres 标准字符串里 \ 不是转义符，只有 ' 需要转成 ''；
+// 换行符/反斜杠等可以直接嵌入。
+func escapeStringLiteralPostgres(s string) string {
+	if len(s) == 0 {
+		return "''"
+	}
+	var b strings.Builder
+	b.Grow(len(s) + 8)
+	b.WriteByte('\'')
+	for i := 0; i < len(s); i++ {
+		c := s[i]
+		if c == '\'' {
+			b.WriteString("''")
+		} else if c != 0 {
 			b.WriteByte(c)
 		}
 	}
@@ -975,17 +996,10 @@ func convertInsertToUpsert(stmt, dbType string, pkCols []string) string {
 			return stmt
 		}
 		_, cols, _, ok := parseInsertHeader(s)
-		if ok && len(cols) > 0 {
+		if ok && len(cols) > 0 && len(pkCols) > 0 {
 			quoter := getQuoter(dbType)
 			q := func(name string) string { return quoter + name + quoter }
-			var upsertPK []string
-			if len(pkCols) > 0 {
-				upsertPK = pkCols
-			} else {
-				for _, c := range cols {
-					upsertPK = append(upsertPK, c)
-				}
-			}
+			upsertPK := pkCols
 			pkQuoted := make([]string, len(upsertPK))
 			for i, pk := range upsertPK {
 				pkQuoted[i] = q(pk)
@@ -1009,6 +1023,7 @@ func convertInsertToUpsert(stmt, dbType string, pkCols []string) string {
 			}
 			return stmt + fmt.Sprintf(" ON CONFLICT (%s) DO NOTHING", strings.Join(pkQuoted, ", "))
 		}
+		// pkCols 为空时不追加 ON CONFLICT — 无法确定约束列，让数据库按原有机制处理
 		return stmt
 	case "sqlite":
 		if strings.HasPrefix(upper, "INSERT OR") {

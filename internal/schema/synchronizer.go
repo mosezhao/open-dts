@@ -448,8 +448,23 @@ func mapDataType(srcType, srcDB, tgtDB string) string {
 }
 
 func (s *Synchronizer) fixDefaultValue(val, srcDB string) string {
+	return fixDefaultValueCommon(val)
+}
+
+// fixDefaultValueCommon 修复默认值的通用函数。
+// Postgres 的 information_schema.columns.column_default 返回的是完整表达式
+// （如 'active'::text、'{}'::jsonb、CURRENT_TIMESTAMP），需要原样使用；
+// MySQL/SQLite 返回的是裸值（如 active、now()），需要根据类型补充引号。
+func fixDefaultValueCommon(val string) string {
 	val = strings.TrimSpace(val)
-	if strings.HasPrefix(val, "'") && strings.HasSuffix(val, "'") {
+	if val == "" {
+		return val
+	}
+
+	// Postgres 返回的默认值表达式特征：
+	// 1. 类型转换 ::
+	// 2. 已经是字面量形式（'xxx'、TRUE、FALSE、CURRENT_TIMESTAMP、NULL 等）
+	if strings.Contains(val, "::") {
 		return val
 	}
 	lower := strings.ToLower(val)
@@ -460,11 +475,29 @@ func (s *Synchronizer) fixDefaultValue(val, srcDB string) string {
 		return "CURRENT_DATE"
 	case "current_time":
 		return "CURRENT_TIME"
+	case "true":
+		return "TRUE"
+	case "false":
+		return "FALSE"
+	case "null":
+		return "NULL"
 	}
+
+	// 已经是带引号的字面量，原样返回
+	if strings.HasPrefix(val, "'") && strings.HasSuffix(val, "'") {
+		return val
+	}
+	// 函数调用，原样返回
 	if strings.Contains(lower, "(") {
 		return val
 	}
-	if strings.ContainsAny(lower, "abcdefghijklmnopqrstuvwxyz") && lower != "null" {
+	// 纯数字或布尔，原样返回
+	if lower == "true" || lower == "false" || lower == "null" {
+		return lower
+	}
+
+	// 字母开头的裸字符串，加上单引号
+	if strings.ContainsAny(lower, "abcdefghijklmnopqrstuvwxyz") {
 		return fmt.Sprintf("'%s'", val)
 	}
 	return val

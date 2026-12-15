@@ -529,7 +529,7 @@ func (m *Migrator) columnDefinition(col Column, forTable bool) string {
 
 	if col.DefaultValue != "" && !col.IsPrimaryKey {
 		if tgtType == "postgres" {
-			def += fmt.Sprintf(" DEFAULT %s", fixDefaultValueStatic(col.DefaultValue, m.SourceDB.Type))
+			def += fmt.Sprintf(" DEFAULT %s", fixDefaultValueCommon(col.DefaultValue))
 		} else {
 			def += fmt.Sprintf(" DEFAULT %s", col.DefaultValue)
 		}
@@ -557,29 +557,6 @@ func (m *Migrator) columnDefinition(col Column, forTable bool) string {
 		def += fmt.Sprintf(" COMMENT '%s'", comment)
 	}
 	return def
-}
-
-func fixDefaultValueStatic(val, srcDB string) string {
-	val = strings.TrimSpace(val)
-	if strings.HasPrefix(val, "'") && strings.HasSuffix(val, "'") {
-		return val
-	}
-	lower := strings.ToLower(val)
-	switch lower {
-	case "current_timestamp", "now()":
-		return "CURRENT_TIMESTAMP"
-	case "current_date":
-		return "CURRENT_DATE"
-	case "current_time":
-		return "CURRENT_TIME"
-	}
-	if strings.Contains(lower, "(") {
-		return val
-	}
-	if strings.ContainsAny(lower, "abcdefghijklmnopqrstuvwxyz") && lower != "null" {
-		return fmt.Sprintf("'%s'", val)
-	}
-	return val
 }
 
 func columnsEqual(a, b Column) bool {
