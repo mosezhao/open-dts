@@ -40,7 +40,7 @@ dts/
 │   │   └── repair.go              # 自动修复数据不一致问题
 │   └── report/                    # 报告生成模块
 │       └── report.go              # 控制台与 JSON 报告
-└── examples/                      # 示例配置文件
+└── configs/                      # 示例配置文件
     ├── mysql_to_mysql.json        # MySQL → MySQL 示例
     ├── postgres_to_postgres.json  # PostgreSQL → PostgreSQL 示例
     ├── mysql_to_postgres.json     # MySQL → PostgreSQL 跨库示例
