@@ -40,8 +40,11 @@ func main() {
 	fmt.Println("========================================")
 	fmt.Println("       Go 数据迁移工具 (DTS)")
 	fmt.Println("========================================")
-	fmt.Printf("源数据库: %s (%s:%d/%s)\n", cfg.Source.Type, cfg.Source.Host, cfg.Source.Port, cfg.Source.Database)
-	fmt.Printf("目标数据库: %s (%s:%d/%s)\n", cfg.Target.Type, cfg.Target.Host, cfg.Target.Port, cfg.Target.Database)
+	if cfg.Name != "" {
+		fmt.Printf("任务名: %s\n", cfg.TaskTitle())
+	}
+	fmt.Printf("源数据库: %s\n", cfg.Source.DisplayName())
+	fmt.Printf("目标数据库: %s\n", cfg.Target.DisplayName())
 	fmt.Printf("批量大小: %d, 并发数: %d\n", cfg.BatchSize, cfg.Workers)
 	if cfg.AutoRepair {
 		fmt.Println("自动修复: 启用")
@@ -52,19 +55,19 @@ func main() {
 	fmt.Println("> 步骤 1/5: 连接数据库...")
 	srcDB, err := database.NewDatabase(&cfg.Source)
 	if err != nil {
-		fmt.Printf("  连接源数据库失败: %v\n", err)
+		fmt.Printf("  连接 %s 失败: %v\n", cfg.Source.DisplayName(), err)
 		os.Exit(1)
 	}
 	defer srcDB.Close()
-	fmt.Println("  ✓ 源数据库连接成功")
+	fmt.Printf("  ✓ %s 连接成功\n", cfg.Source.DisplayName())
 
 	tgtDB, err := database.NewDatabase(&cfg.Target)
 	if err != nil {
-		fmt.Printf("  连接目标数据库失败: %v\n", err)
+		fmt.Printf("  连接 %s 失败: %v\n", cfg.Target.DisplayName(), err)
 		os.Exit(1)
 	}
 	defer tgtDB.Close()
-	fmt.Println("  ✓ 目标数据库连接成功")
+	fmt.Printf("  ✓ %s 连接成功\n", cfg.Target.DisplayName())
 	fmt.Println()
 
 	fmt.Println("> 初始化迁移任务...")

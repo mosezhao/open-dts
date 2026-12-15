@@ -1,6 +1,9 @@
 package config
 
+import "fmt"
+
 type DBConfig struct {
+	Name     string `json:"name,omitempty"` // 数据库别名，用于日志/报告显示（如 "prod" / "staging" / "本地开发"）
 	Type     string `json:"type"`
 	Host     string `json:"host"`
 	Port     int    `json:"port"`
@@ -9,6 +12,14 @@ type DBConfig struct {
 	Database string `json:"database"`
 	SSLMode  string `json:"ssl_mode,omitempty"`
 	File     string `json:"file,omitempty"`
+}
+
+// DisplayName 返回数据库显示名：优先用 Name，否则自动拼成 host:port/db
+func (c *DBConfig) DisplayName() string {
+	if c.Name != "" {
+		return c.Name
+	}
+	return c.Type + "://" + c.Host + ":" + fmt.Sprintf("%d", c.Port) + "/" + c.Database
 }
 
 type SchemaMigrateOptions struct {
@@ -21,6 +32,7 @@ type SchemaMigrateOptions struct {
 }
 
 type SyncConfig struct {
+	Name           string               `json:"name,omitempty"` // 同步任务别名，整份配置的人类可读标识
 	Source         DBConfig             `json:"source"`
 	Target         DBConfig             `json:"target"`
 	IncludeTables  []string             `json:"include_tables,omitempty"`
@@ -33,6 +45,14 @@ type SyncConfig struct {
 	AutoRepair     bool                 `json:"auto_repair,omitempty"`
 	ReportFile     string               `json:"report_file,omitempty"`
 	SchemaMigrate  SchemaMigrateOptions `json:"schema_migrate,omitempty"`
+}
+
+// TaskTitle 返回任务显示名：优先 Name，否则默认 "数据同步"
+func (c *SyncConfig) TaskTitle() string {
+	if c.Name != "" {
+		return c.Name
+	}
+	return "数据同步"
 }
 
 func (c *SyncConfig) SetDefaults() {

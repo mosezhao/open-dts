@@ -1,5 +1,7 @@
 {
+  "name": "MySQL 示例同步 (source_db → target_db)",
   "source": {
+    "name": "源库 (source_db)",
     "type": "mysql",
     "host": "localhost",
     "port": 3306,
@@ -9,6 +11,7 @@
     "ssl_mode": "disable"
   },
   "target": {
+    "name": "目标库 (target_db)",
     "type": "mysql",
     "host": "localhost",
     "port": 3306,
