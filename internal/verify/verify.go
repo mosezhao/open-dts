@@ -3,6 +3,7 @@ package verify
 import (
 	"crypto/md5"
 	"database/sql"
+	"errors"
 	"fmt"
 	"hash/crc32"
 	"sort"
@@ -96,7 +97,7 @@ func (v *Verifier) VerifyTable(tableName string, pkCols []string) (*VerifyResult
 	if len(commonCols) == 0 {
 		result.Success = false
 		result.Error = "no common columns between source and target"
-		return result, fmt.Errorf(result.Error)
+		return result, errors.New(result.Error)
 	}
 
 	if len(pkCols) == 0 {
