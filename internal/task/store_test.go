@@ -24,12 +24,15 @@ func testStoreAt(t *testing.T) (*TaskStore, string) {
 
 func TestGlobalStorePath(t *testing.T) {
 	got := GlobalStorePath()
-	if got != filepath.Join("tasks", "syncTask.sqlite.db") {
-		t.Errorf("GlobalStorePath: got %q, want tasks/syncTask.sqlite.db", got)
+	if got != "syncTask.sqlite.db" {
+		t.Errorf("GlobalStorePath: got %q, want syncTask.sqlite.db", got)
 	}
-	// 文件名是固定的 syncTask.sqlite.db
 	if filepath.Base(got) != "syncTask.sqlite.db" {
 		t.Errorf("basename: %q", filepath.Base(got))
+	}
+	// 是相对路径，不带 tasks/ 前缀
+	if filepath.Dir(got) != "." && filepath.Dir(got) != "" {
+		t.Errorf("dir should be root, got %q", filepath.Dir(got))
 	}
 }
 

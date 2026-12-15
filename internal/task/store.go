@@ -13,13 +13,12 @@ import (
 	_ "github.com/mattn/go-sqlite3"
 )
 
-// GlobalStorePath 返回全局任务库路径：tasks/syncTask.sqlite.db
-// 所有任务的进度、配置快照、日志统一在这一个文件里，靠 task_id 隔离
-const globalStoreDir = "tasks"
+// GlobalStorePath 返回全局任务库路径：./syncTask.sqlite.db（代码根目录）
+// 运行时自动创建；所有任务的进度、配置快照、日志统一在这一个文件里，靠 task_id 隔离
 const globalStoreFile = "syncTask.sqlite.db"
 
 func GlobalStorePath() string {
-	return filepath.Join(globalStoreDir, globalStoreFile)
+	return globalStoreFile
 }
 
 // TaskStore 封装 SQLite 任务管理
