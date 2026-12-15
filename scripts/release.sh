@@ -173,14 +173,29 @@ fi
 # 7. 完成提示
 # ============================================================
 info "==== 7. 发布完成 ===="
+
+# SSH URL → HTTPS 可打开 URL
+to_web_url() {
+  local url="$1"
+  # git@host:org/repo.git → https://host/org/repo
+  url="${url%\.git}"
+  if [[ "$url" =~ ^git@([^:]+):(.+)$ ]]; then
+    url="https://${BASH_REMATCH[1]}/${BASH_REMATCH[2]}"
+  fi
+  echo "$url"
+}
+
+GITHUB_WEB="$(to_web_url "$GITHUB_URL")"
+GITEE_WEB="$(to_web_url "$GITEE_URL")"
+
 echo ""
 ok "tag:       $VERSION"
 ok "commit:    $COMMIT_HASH"
 ok "产物目录:  $BIN_DIR/"
 echo ""
 echo -e "${YLW}📦 接下来手动上传附件到 Release 页面:${NC}"
-[[ -n "$GITHUB_URL" ]] && echo "  GitHub:  ${GITHUB_URL%.git}/releases/new?tag=$VERSION"
-[[ -n "$GITEE_URL" ]] && echo "  Gitee:   ${GITEE_URL%.git}/releases/new?tag=$VERSION"
+[[ -n "$GITHUB_WEB" ]] && echo "  GitHub:  $GITHUB_WEB/releases/new?tag=$VERSION"
+[[ -n "$GITEE_WEB" ]] && echo "  Gitee:   $GITEE_WEB/releases/new?tag=$VERSION"
 echo ""
 echo -e "${CYN}📋 bin/ 目录内容 (拖到 Release 附件区即可):${NC}"
 ls -lh "$BIN_DIR/"
