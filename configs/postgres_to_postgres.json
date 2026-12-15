@@ -1,7 +1,7 @@
 {
-  "name": "Postgres 全量迁移 (localhost → localhost)",
+  "name": "Postgres全量迁移(localhost→localhost)",
   "source": {
-    "name": "Postgres 源库",
+    "name": "Postgres源库",
     "type": "postgres",
     "host": "localhost",
     "port": 5432,
@@ -11,7 +11,7 @@
     "ssl_mode": "disable"
   },
   "target": {
-    "name": "Postgres 目标库",
+    "name": "Postgres目标库",
     "type": "postgres",
     "host": "localhost",
     "port": 5432,

@@ -1,5 +1,5 @@
 {
-  "name": "MySQL 本地迁移 (source_db → target_db)",
+  "name": "MySQL本地迁移(source_db→target_db)",
   "source": {
     "name": "MySQL源库",
     "type": "mysql",

@@ -1,12 +1,12 @@
 {
-  "name": "SQLite 文件迁移 (source.db → target.db)",
+  "name": "SQLite文件迁移(source.db→target.db)",
   "source": {
-    "name": "源 SQLite",
+    "name": "源SQLite",
     "type": "sqlite",
     "file": "./source.db"
   },
   "target": {
-    "name": "目标 SQLite",
+    "name": "目标SQLite",
     "type": "sqlite",
     "file": "./target.db"
   },

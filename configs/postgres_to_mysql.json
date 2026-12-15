@@ -1,7 +1,7 @@
 {
-  "name": "Postgres 旧系统 → MySQL 新系统",
+  "name": "Postgres旧系统→MySQL新系统",
   "source": {
-    "name": "Postgres 旧系统",
+    "name": "Postgres旧系统",
     "type": "postgres",
     "host": "db-server.local",
     "port": 5432,
@@ -11,7 +11,7 @@
     "ssl_mode": "require"
   },
   "target": {
-    "name": "MySQL 新系统",
+    "name": "MySQL新系统",
     "type": "mysql",
     "host": "mysql-new.local",
     "port": 3306,

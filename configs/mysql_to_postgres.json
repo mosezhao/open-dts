@@ -1,7 +1,7 @@
 {
-  "name": "生产 MySQL → Postgres 数仓 (production → warehouse)",
+  "name": "生产MySQL→Postgres数仓(production→warehouse)",
   "source": {
-    "name": "MySQL 生产库 (192.168.1.100)",
+    "name": "MySQL生产库",
     "type": "mysql",
     "host": "192.168.1.100",
     "port": 3306,
@@ -11,7 +11,7 @@
     "ssl_mode": "disable"
   },
   "target": {
-    "name": "Postgres 数仓 (192.168.1.200)",
+    "name": "Postgres数仓",
     "type": "postgres",
     "host": "192.168.1.200",
     "port": 5432,
