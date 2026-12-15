@@ -1,6 +1,6 @@
 module gitee.com/mosezhao/open-dts
 
-go 1.26.4
+go 1.26
 
 require (
 	github.com/go-sql-driver/mysql v1.10.0
