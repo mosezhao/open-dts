@@ -12,6 +12,15 @@ import (
 	_ "github.com/mattn/go-sqlite3"
 )
 
+// driverName 把配置里的 type 映射到 database/sql 的驱动名。
+// MySQL / Postgres 驱动名跟 type 一致；但 SQLite 驱动名是 "sqlite3" 不是 "sqlite"。
+func driverName(t string) string {
+	if t == "sqlite" {
+		return "sqlite3"
+	}
+	return t
+}
+
 type Database struct {
 	DB     *sql.DB
 	Type   string
@@ -37,7 +46,7 @@ func NewDatabase(cfg *config.DBConfig) (*Database, error) {
 		return nil, err
 	}
 
-	db, err := sql.Open(cfg.Type, dsn)
+	db, err := sql.Open(driverName(cfg.Type), dsn)
 	if err != nil {
 		return nil, fmt.Errorf("failed to open database connection: %w", err)
 	}

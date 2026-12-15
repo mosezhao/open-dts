@@ -1,6 +1,6 @@
 # open-dts
 
-[![中文](https://img.shields.io/badge/README-中文-red)](README.md)
+[README-中文](README.md)
 
 **Open Database Transmission Service** — An open-source data migration tool written in Go, supporting schema sync, data sync, consistency verification, and auto-repair across multiple database engines.
 
@@ -69,29 +69,28 @@ Copy `syncConfig.json.example` or one of `configs/*.json`, edit with your DB cre
 
 ```json
 {
-  "name": "Prod → Test full sync",
+  "name": "SQLitesDataSync",
   "source": {
-    "type": "postgres",
-    "host": "localhost",
-    "port": 5432,
-    "user": "postgres",
-    "password": "your_password",
-    "database": "aidrama",
-    "ssl_mode": "disable"
+    "name": "sourceSQLite",
+    "type": "sqlite",
+    "file": "test/test-source-sqlite.db"
   },
   "target": {
-    "type": "postgres",
-    "host": "localhost",
-    "port": 5432,
-    "user": "postgres",
-    "password": "your_password",
-    "database": "ai3",
-    "ssl_mode": "disable"
+    "name": "targetSQLite",
+    "type": "sqlite",
+    "file": "test/test-target-sqlite.db"
   },
-  "batch_size": 1000,
-  "workers": 4,
-  "auto_repair": true
+  "include_tables": [],
+  "exclude_tables": [],
+  "batch_size": 500,
+  "workers": 2,
+  "skip_schema_sync": false,
+  "skip_data_sync": false,
+  "skip_verify": false,
+  "auto_repair": true,
+  "report_file": "sqlite_migration_report.json"
 }
+
 ```
 
 > `name` is optional — a human-readable alias shown in logs / reports / SQLite. Falls back to `type://host:port/db` when omitted.

@@ -1,0 +1,19 @@
+{
+  "name": "SQLite 演示: small_data 10万 + large_data 100万 全量迁移",
+  "source": {
+    "type": "sqlite",
+    "file": "test/test-source-sqlite.db"
+  },
+  "target": {
+    "type": "sqlite",
+    "file": "test/test-target-sqlite.db"
+  },
+  "include_tables": [],
+  "exclude_tables": [],
+  "batch_size": 2000,
+  "workers": 2,
+  "skip_schema_sync": false,
+  "skip_data_sync": false,
+  "skip_verify": true,
+  "auto_repair": false
+}

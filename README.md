@@ -1,6 +1,6 @@
 # open-dts
 
-[![English](https://img.shields.io/badge/README-English-blue)](README_EN.md)
+[README_EN.md](README_EN.md)
 
 Open Database Transmission Service · 开源数据迁移系统
 
@@ -79,34 +79,28 @@ go build -o dts.exe .        # Windows
 
 ```json
 {
-  "name": "生产库 → 测试库 全量同步",
+  "name": "SQLites数据同步",
   "source": {
-    "type": "postgres",
-    "host": "localhost",
-    "port": 5432,
-    "user": "postgres",
-    "password": "your_password",
-    "database": "aidrama",
-    "ssl_mode": "disable"
+    "name": "源SQLite",
+    "type": "sqlite",
+    "file": "test/test-source-sqlite.db"
   },
   "target": {
-    "type": "postgres",
-    "host": "localhost",
-    "port": 5432,
-    "user": "postgres",
-    "password": "your_password",
-    "database": "ai3",
-    "ssl_mode": "disable"
+    "name": "目标SQLite",
+    "type": "sqlite",
+    "file": "test/test-target-sqlite.db"
   },
   "include_tables": [],
   "exclude_tables": [],
-  "batch_size": 1000,
-  "workers": 4,
+  "batch_size": 500,
+  "workers": 2,
   "skip_schema_sync": false,
   "skip_data_sync": false,
   "skip_verify": false,
-  "auto_repair": true
+  "auto_repair": true,
+  "report_file": "sqlite_migration_report.json"
 }
+
 ```
 
 > `name` 字段可选，用于日志、报告、SQLite 任务库中显示人类可读的任务别名。
@@ -121,6 +115,19 @@ dts -config syncConfig.json
 # 断点续跑（从 SQLite 读配置，跳过已成功的表）
 dts -resume dts_20261215_183749_175478
 ```
+
+### 4. Quick Demo（零外部依赖）
+
+仓库自带一套 SQLite 演示库，无需安装 MySQL / Postgres：
+
+```bash
+# 一键跑：small_data 10 万行 + large_data 100 万行
+# 源: test/test-source-sqlite.db   (245 MB, 110 万行)
+# 目标: test/test-target-sqlite.db (32 KB, 同 schema 空壳)
+go run . -config test/sqlite_test_config.json
+```
+
+演示库由 `go run ./cmd/gendb -out test` 生成，可随时重建。
 
 ## 命令行参数
 

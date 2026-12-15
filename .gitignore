@@ -14,3 +14,10 @@ syncTask.sqlite.db
 syncTask.sqlite.db-wal
 syncTask.sqlite.db-shm
 syncTask.sqlite.db-journal
+
+# === Demo databases (too large to commit, regenerate with go run ./cmd/gendb) ===
+test/test-source-sqlite.db
+test/test-target-sqlite.db
+test/*.db-wal
+test/*.db-shm
+test/*.db-journal
