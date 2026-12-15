@@ -10,7 +10,7 @@ import (
 	"sync"
 	"time"
 
-	"gitee.com/mosezhao/open-dts/internal/database"
+	"github.com/mosezhao/open-dts/internal/database"
 )
 
 const (

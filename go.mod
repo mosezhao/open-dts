@@ -1,4 +1,4 @@
-module gitee.com/mosezhao/open-dts
+module github.com/mosezhao/open-dts
 
 go 1.26
 

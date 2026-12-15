@@ -6,14 +6,14 @@ import (
 	"os"
 	"strings"
 
-	"gitee.com/mosezhao/open-dts/internal/config"
-	"gitee.com/mosezhao/open-dts/internal/database"
-	"gitee.com/mosezhao/open-dts/internal/repair"
-	"gitee.com/mosezhao/open-dts/internal/report"
-	"gitee.com/mosezhao/open-dts/internal/schema"
-	"gitee.com/mosezhao/open-dts/internal/sync"
-	"gitee.com/mosezhao/open-dts/internal/task"
-	"gitee.com/mosezhao/open-dts/internal/verify"
+	"github.com/mosezhao/open-dts/internal/config"
+	"github.com/mosezhao/open-dts/internal/database"
+	"github.com/mosezhao/open-dts/internal/repair"
+	"github.com/mosezhao/open-dts/internal/report"
+	"github.com/mosezhao/open-dts/internal/schema"
+	"github.com/mosezhao/open-dts/internal/sync"
+	"github.com/mosezhao/open-dts/internal/task"
+	"github.com/mosezhao/open-dts/internal/verify"
 )
 
 func main() {

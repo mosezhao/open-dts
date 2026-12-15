@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"net/url"
 
-	"gitee.com/mosezhao/open-dts/internal/config"
+	"github.com/mosezhao/open-dts/internal/config"
 
 	_ "github.com/go-sql-driver/mysql"
 	_ "github.com/lib/pq"
