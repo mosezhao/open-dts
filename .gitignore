@@ -4,6 +4,7 @@ open-dts.exe
 *.test
 *.out
 /bin/
+/tasks/*/
 
 # === Runtime config (local only) ===
 syncConfig.json
