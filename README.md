@@ -1,6 +1,6 @@
 # open-dts
 
-[README_EN.md](README_EN.md)
+[English](README_EN.md) · 中文
 
 Open Database Transmission Service · 开源数据迁移系统
 
@@ -19,7 +19,7 @@ Open Database Transmission Service · 开源数据迁移系统
 - ✅ **任务管理**：SQLite 持久化任务进度与配置快照，支持断电 / 中断后续跑
 - ✅ **断点续跑**：`dts -resume <taskID>` 从 SQLite 读配置，跳过已成功的表，只重跑未完成的
 - ✅ **迁移报告**：输出详细的控制台报告和 JSON 格式报告文件
-- ✅ **灵活配置**：支持指定包含 / 排除表、批量大小、并发数量等参数
+- ✅ **灵活配置**：支持指定包含 / 排除表、批量大小等参数
 
 ## 目录结构
 
@@ -27,38 +27,24 @@ Open Database Transmission Service · 开源数据迁移系统
 open-dts/
 ├── main.go                        # 程序主入口
 ├── go.mod / go.sum                # Go 模块文件
-├── syncTask.sqlite.db             # SQLite 任务库（运行时自动生成在根目录）
+├── cmd/gendb/main.go              # SQLite 演示数据生成器
 ├── internal/
-│   ├── config/                    # 配置模块
-│   │   ├── config.go              # 配置结构体定义（含 name 别名）
-│   │   └── loader.go              # 配置加载与校验
-│   ├── database/                  # 数据库连接模块
-│   │   └── database.go            # 数据库连接与表列表获取
-│   ├── dump/                      # 导出 / 导入模块
-│   │   └── dump.go                # 表数据导出 SQL 文件 + 目标端导入
-│   ├── schema/                    # 表结构同步模块
-│   │   ├── extractor.go           # 源表结构提取（ARRAY、枚举正确识别）
-│   │   ├── synchronizer.go         # 表结构同步 + 默认值修复（含 :: 完整表达式处理）
-│   │   ├── migrator.go            # ALTER TABLE 执行器
-│   │   └── typesync.go            # Postgres 枚举类型自动同步
-│   ├── sync/                      # 数据同步模块
-│   │   └── sync.go                # 批量数据同步与 UPSERT
-│   ├── verify/                    # 一致性验证模块
-│   │   └── verify.go              # 数据校验与差异分析
-│   ├── repair/                    # 数据修正模块
-│   │   └── repair.go              # 自动修复数据不一致问题
-│   ├── report/                    # 报告生成模块
-│   │   └── report.go              # 控制台与 JSON 报告
-│   └── task/                      # 任务管理模块
-│       ├── task.go                # Task 结构体 + NewTask / OpenTaskForResume
-│       ├── store.go               # SQLite 存储层（WAL 模式，task_id 隔离）
-│       └── store_test.go          # 单元测试（13/13 PASS）
-├── configs/                       # 示例配置文件
-│   ├── postgres_to_postgres.json
-│   ├── mysql_to_postgres.json
-│   ├── postgres_to_mysql.json
-│   ├── mysql_to_mysql.json
-│   └── sqlite_to_sqlite.json
+│   ├── config/                    # 配置结构与加载校验
+│   ├── database/                  # 数据库连接与表列表获取
+│   ├── dump/                      # 表数据导出 SQL 文件与目标端导入
+│   ├── schema/                    # 表结构提取、同步、迁移与 PG 枚举同步
+│   ├── sync/                      # 批量数据同步与 UPSERT
+│   ├── verify/                    # 数据校验与差异分析
+│   ├── repair/                    # 自动修复数据不一致
+│   ├── report/                    # 控制台与 JSON 报告
+│   └── task/                      # SQLite 任务管理、配置快照与断点续跑
+├── configs/                       # 各数据库组合的配置示例
+├── test/
+│   ├── sqlite_test_config.json    # 开箱即用的 SQLite 演示配置
+│   ├── test-source-sqlite.db      # 演示源库，由 gendb 生成，不提交 Git
+│   └── test-target-sqlite.db      # 演示目标库，由 gendb 生成，不提交 Git
+├── tasks/<taskID>/                # 每次运行生成的表结构、SQL 与报告
+├── syncTask.sqlite.db             # 全局任务库，运行时自动创建，不提交 Git
 └── syncConfig.json.example        # 本地配置模板（含 name 别名示例）
 ```
 
@@ -66,9 +52,11 @@ open-dts/
 
 ### 1. 编译构建
 
+需要 Go 1.26 或更高版本。SQLite 驱动使用 CGO，本机还需可用的 C 编译器，并保持 `CGO_ENABLED=1`。
+
 ```bash
 cd open-dts
-go mod tidy
+go mod download
 go build -o dts .            # macOS / Linux
 go build -o dts.exe .        # Windows
 ```
@@ -79,55 +67,71 @@ go build -o dts.exe .        # Windows
 
 ```json
 {
-  "name": "SQLites数据同步",
+  "name": "MySQL 示例同步 (source_db → target_db)",
   "source": {
-    "name": "源SQLite",
-    "type": "sqlite",
-    "file": "test/test-source-sqlite.db"
+    "name": "源库 (source_db)",
+    "type": "mysql",
+    "host": "localhost",
+    "port": 3306,
+    "user": "root",
+    "password": "your_password",
+    "database": "source_db",
+    "ssl_mode": "disable"
   },
   "target": {
-    "name": "目标SQLite",
-    "type": "sqlite",
-    "file": "test/test-target-sqlite.db"
+    "name": "目标库 (target_db)",
+    "type": "mysql",
+    "host": "localhost",
+    "port": 3306,
+    "user": "root",
+    "password": "your_password",
+    "database": "target_db",
+    "ssl_mode": "disable"
   },
-  "include_tables": [],
   "exclude_tables": [],
-  "batch_size": 500,
-  "workers": 2,
+  "batch_size": 1000,
+  "workers": 4,
   "skip_schema_sync": false,
   "skip_data_sync": false,
   "skip_verify": false,
-  "auto_repair": true,
-  "report_file": "sqlite_migration_report.json"
+  "auto_repair": false
 }
 
 ```
 
-> `name` 字段可选，用于日志、报告、SQLite 任务库中显示人类可读的任务别名。
-> 不填时自动拼 `type://host:port/db` 作为兜底显示。
+> `name` 字段可选，用于日志和报告显示人类可读的任务别名，缺省时显示“数据同步”。
+> `source.name` / `target.name` 是数据库别名；未填写时按 `type://host:port/database` 生成显示名。
 
 ### 3. 运行迁移
 
 ```bash
 # 新建任务（会自动在根目录生成 syncTask.sqlite.db）
-dts -config syncConfig.json
+./dts -config syncConfig.json
 
 # 断点续跑（从 SQLite 读配置，跳过已成功的表）
-dts -resume dts_20261215_183749_175478
+./dts -resume dts_20261215_183749_175478
 ```
 
-### 4. Quick Demo（零外部依赖）
+### 4. SQLite 演示（无需外部数据库）
 
-仓库自带一套 SQLite 演示库，无需安装 MySQL / Postgres：
+演示配置已提交，但体积较大的 `.db` 文件不提交 Git。请先在项目根目录生成演示库，再执行迁移：
 
 ```bash
-# 一键跑：small_data 10 万行 + large_data 100 万行
-# 源: test/test-source-sqlite.db   (245 MB, 110 万行)
-# 目标: test/test-target-sqlite.db (32 KB, 同 schema 空壳)
+# 1. 生成源库与目标库（会覆盖已有的同名演示库）
+go run ./cmd/gendb -out test
+
+# 2. 执行 small_data 10 万行 + large_data 100 万行迁移
 go run . -config test/sqlite_test_config.json
 ```
 
-演示库由 `go run ./cmd/gendb -out test` 生成，可随时重建。
+| 文件 | 内容 |
+|------|------|
+| `test/test-source-sqlite.db` | 约 245 MB；`small_data` 10 万行，`large_data` 100 万行 |
+| `test/test-target-sqlite.db` | 与源库结构相同的空库 |
+
+演示配置默认执行表结构和数据同步，`skip_verify` 为 `true`、`auto_repair` 为 `false`。如需观察验证与修复流程，可修改 `test/sqlite_test_config.json`。
+
+> 注意：`gendb` 会删除并重建两个演示数据库。需要保留演示目标库中的数据时，请先备份。
 
 ## 命令行参数
 
@@ -142,9 +146,10 @@ go run . -config test/sqlite_test_config.json
 
 | 字段 | 类型 | 必填 | 说明 |
 |------|------|------|------|
-| `name` | string | 否 | 任务别名，日志 / 报告显示用。缺省时自动拼 `type://host:port/db` |
+| `name` | string | 否 | 任务别名，日志 / 报告显示用，默认“数据同步” |
 | `source` | object | 是 | 源数据库配置 |
 | `source.type` | string | 是 | `mysql` / `postgres` / `sqlite` |
+| `source.name` | string | 否 | 源库显示别名；目标库也支持同名字段 |
 | `source.host` | string | 否 | 主机地址（SQLite 不需要） |
 | `source.port` | int | 否 | MySQL 默认 3306，PG 默认 5432 |
 | `source.user` | string | 否 | 用户名（SQLite 不需要） |
@@ -153,19 +158,19 @@ go run . -config test/sqlite_test_config.json
 | `source.ssl_mode` | string | 否 | 默认 `disable` |
 | `source.file` | string | 否 | SQLite 数据库文件路径（SQLite 时必填） |
 | `target` | object | 是 | 目标数据库配置，字段同 source |
-| `include_tables` | array | 否 | 要同步的表明细，留空同步所有 |
-| `exclude_tables` | array | 否 | 要排除的表明细 |
+| `include_tables` | array | 否 | 仅同步指定表；留空同步所有，不能与 `exclude_tables` 同时使用 |
+| `exclude_tables` | array | 否 | 排除指定表，不能与 `include_tables` 同时使用 |
 | `batch_size` | int | 否 | 每批同步行数，默认 1000 |
-| `workers` | int | 否 | 并发工作数，默认 4 |
+| `workers` | int | 否 | 预留并发参数，默认 4；当前版本逐表串行执行，该值不控制同步并发 |
 | `skip_schema_sync` | bool | 否 | 跳过结构同步，默认 false |
 | `skip_data_sync` | bool | 否 | 跳过数据同步，默认 false |
 | `skip_verify` | bool | 否 | 跳过一致性验证，默认 false |
-| `auto_repair` | bool | 否 | 验证不一致时自动修复，默认 true |
-| `report_file` | string | 否 | 报告输出路径，默认任务目录下 `migration_report.json` |
-| `schema_migrate.enable_alter_existing` | bool | 否 | 对已存在表执行 ALTER TABLE，默认 true |
-| `schema_migrate.skip_drop_column` | bool | 否 | 跳过删除列，默认 true |
-| `schema_migrate.skip_drop_index` | bool | 否 | 跳过删除索引，默认 true |
-| `schema_migrate.skip_drop_foreign_key` | bool | 否 | 跳过删除外键，默认 true |
+| `auto_repair` | bool | 否 | 验证不一致时自动修复，默认 false |
+| `report_file` | string | 否 | 额外报告输出路径，默认 `migration_report.json`；任务目录下始终另存一份 |
+| `schema_migrate.enable_alter_existing` | bool | 否 | 对已存在表执行 ALTER TABLE，默认 false |
+| `schema_migrate.skip_drop_column` | bool | 否 | 跳过删除列，默认 false |
+| `schema_migrate.skip_drop_index` | bool | 否 | 跳过删除索引，默认 false |
+| `schema_migrate.skip_drop_foreign_key` | bool | 否 | 跳过删除外键，默认 false |
 | `schema_migrate.dry_run` | bool | 否 | 只打印 DDL 不执行，默认 false |
 | `schema_migrate.backup_dir` | string | 否 | 备份目录，默认任务目录下 `schema/` |
 
@@ -205,7 +210,7 @@ go run . -config test/sqlite_test_config.json
 ### 断点续跑工作流
 
 ```
-dts -config syncConfig.json          # 新建任务 → SQLite 写入 task + task_table(全 pending)
+dts -config syncConfig.json          # 新建任务 → SQLite 写入 task + task_table 执行记录
   ↓
 逐表执行 → 每张表 StartTable → FinishTable 写回状态
   ↓
@@ -230,7 +235,7 @@ dts -resume dts_20261215_183749_175478
 
 3. 获取表列表
    ├─ 根据 include_tables / exclude_tables 过滤
-   └─ 确定最终同步的表清单 → 写入 SQLite task_table(全 pending)
+   └─ 确定最终同步的表清单 → 写入 SQLite task_table 执行记录
 
 4. Postgres 枚举同步（仅 PG→PG）
    ├─ 从 pg_type / pg_enum 提取自定义类型
@@ -343,14 +348,27 @@ dts -resume dts_20261215_183749_175478
 
 ## 注意事项
 
-1. **权限要求**：源数据库账户需要 SELECT 权限；目标数据库需要 CREATE、ALTER、INSERT、UPDATE、DELETE、DROP 等 DDL/DML 权限。
-2. **SQLite 任务库**：根目录 `syncTask.sqlite.db` 会随每次运行读写、增长。建议定期归档旧任务（SQLite 体积很小，109 表任务 ≈ 84KB）。
-3. **配置隔离**：`-resume` 从 SQLite 读配置，**不依赖**当前工作目录下的 config 文件。这保证了断点续跑不受外部配置改动影响。
-4. **Postgres 枚举**：自定义枚举值一旦 `ADD VALUE` 就无法回退。目标库若已有额外值会被原样保留，不会被源覆盖删除。
-5. **跨库注意**：跨数据库类型迁移时，数据类型按映射表转换，可能存在精度损失（如 MySQL FLOAT → PG REAL）。
-6. **外键约束**：建议先在目标端禁用外键约束完成同步后再启用，或确保表按依赖顺序同步。
-7. **事务处理**：数据同步按批次提交事务，遇到中断可重跑；UPSERT 机制保证幂等。
-8. **ARRAY 类型**：Postgres `ARRAY` 类型自动识别并正确生成 `element[]` 语法。
+1. **权限要求**：源数据库账户需要 SELECT 权限；目标数据库需要 CREATE、ALTER、INSERT、UPDATE、DELETE、DROP 等 DDL/DML 权限。MySQL / PostgreSQL 的目标数据库本身需预先创建。
+2. **先备份目标库**：结构同步和数据修复会修改目标库。重要数据请先备份；变更已有表时可先启用 `schema_migrate.dry_run` 检查 DDL。
+3. **SQLite 任务库**：根目录 `syncTask.sqlite.db` 会随每次运行读写、增长。建议定期归档旧任务。
+4. **凭据保护**：`task.config_json` 保存完整配置快照，其中包含数据库密码等敏感信息。请限制任务库文件权限，不要提交到 Git 或对外分发。
+5. **配置隔离**：`-resume` 从 SQLite 读配置，**不依赖**当前工作目录下的 config 文件。这保证了断点续跑不受外部配置改动影响。
+6. **续跑位置**：请在原项目根目录执行 `-resume`，并保留对应的 `tasks/<taskID>/` 目录。SQLite 文件路径和任务目录均相对于启动时的工作目录。
+7. **Postgres 枚举**：自定义枚举值一旦 `ADD VALUE` 就无法回退。目标库若已有额外值会被原样保留，不会被源覆盖删除。
+8. **跨库注意**：跨数据库类型迁移时，数据类型按映射表转换，可能存在精度损失（如 MySQL FLOAT → PG REAL）。
+9. **外键约束**：建议先在目标端禁用外键约束完成同步后再启用，或确保表按依赖顺序同步。
+10. **事务处理**：数据同步按批次提交事务，遇到中断可重跑；UPSERT 机制保证幂等。
+11. **ARRAY 类型**：Postgres `ARRAY` 类型自动识别并正确生成 `element[]` 语法。
+
+## 验证与测试
+
+```bash
+# 运行全部 Go 单元测试
+go test ./...
+
+# 运行静态检查
+go vet ./...
+```
 
 ## 故障排查
 
