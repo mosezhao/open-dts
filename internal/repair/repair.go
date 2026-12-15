@@ -6,8 +6,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/dts/data-migration-tool/internal/database"
-	"github.com/dts/data-migration-tool/internal/verify"
+	"gitee.com/mosezhao/open-dts/internal/database"
+	"gitee.com/mosezhao/open-dts/internal/verify"
 )
 
 type RepairResult struct {

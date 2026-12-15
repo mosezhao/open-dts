@@ -7,8 +7,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/dts/data-migration-tool/internal/database"
-	"github.com/dts/data-migration-tool/internal/dump"
+	"gitee.com/mosezhao/open-dts/internal/database"
+	"gitee.com/mosezhao/open-dts/internal/dump"
 )
 
 type DataSyncResult struct {

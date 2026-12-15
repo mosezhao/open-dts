@@ -3,7 +3,7 @@ package schema
 import (
 	"fmt"
 
-	"github.com/dts/data-migration-tool/internal/database"
+	"gitee.com/mosezhao/open-dts/internal/database"
 )
 
 type Extractor interface {

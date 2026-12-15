@@ -7,10 +7,10 @@ import (
 	"strings"
 	"time"
 
-	"github.com/dts/data-migration-tool/internal/repair"
-	"github.com/dts/data-migration-tool/internal/schema"
-	"github.com/dts/data-migration-tool/internal/sync"
-	"github.com/dts/data-migration-tool/internal/verify"
+	"gitee.com/mosezhao/open-dts/internal/repair"
+	"gitee.com/mosezhao/open-dts/internal/schema"
+	"gitee.com/mosezhao/open-dts/internal/sync"
+	"gitee.com/mosezhao/open-dts/internal/verify"
 )
 
 type TableReport struct {

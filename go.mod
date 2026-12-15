@@ -1,4 +1,4 @@
-module github.com/dts/data-migration-tool
+module gitee.com/mosezhao/open-dts
 
 go 1.26.4
 
