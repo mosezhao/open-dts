@@ -1,1 +1,9 @@
+# === Go build artifacts ===
+open-dts
+open-dts.exe
+*.test
+*.out
+/bin/
+
+# === Runtime config (local only) ===
 syncConfig.json
