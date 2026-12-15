@@ -8,3 +8,9 @@ open-dts.exe
 
 # === Runtime config (local only) ===
 syncConfig.json
+
+# === SQLite task store (auto-generated at project root) ===
+syncTask.sqlite.db
+syncTask.sqlite.db-wal
+syncTask.sqlite.db-shm
+syncTask.sqlite.db-journal
