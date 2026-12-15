@@ -37,7 +37,7 @@ func NewTask(baseDir string) (*Task, error) {
 	sqlDumpDir := filepath.Join(taskDir, "sql")
 	logFile := filepath.Join(taskDir, "run.log")
 	reportFile := filepath.Join(taskDir, "migration_report.json")
-	sqliteFile := DBPath(taskDir)
+	sqliteFile := DBPath(taskDir, taskID)
 
 	dirs := []string{taskDir, schemaDir, sqlDumpDir}
 	for _, d := range dirs {
@@ -46,7 +46,7 @@ func NewTask(baseDir string) (*Task, error) {
 		}
 	}
 
-	store, err := OpenStore(taskDir)
+	store, err := OpenStore(taskDir, taskID)
 	if err != nil {
 		return nil, fmt.Errorf("failed to open task store: %w", err)
 	}
@@ -73,7 +73,7 @@ func OpenTaskForResume(baseDir, taskID string) (*Task, error) {
 	if _, err := os.Stat(taskDir); err != nil {
 		return nil, fmt.Errorf("task directory %s not found: %w", taskDir, err)
 	}
-	store, err := OpenStore(taskDir)
+	store, err := OpenStore(taskDir, taskID)
 	if err != nil {
 		return nil, fmt.Errorf("open task store: %w", err)
 	}
@@ -84,7 +84,7 @@ func OpenTaskForResume(baseDir, taskID string) (*Task, error) {
 		SQLDumpDir: filepath.Join(taskDir, "sql"),
 		ReportFile: filepath.Join(taskDir, "migration_report.json"),
 		LogFile:    filepath.Join(taskDir, "run.log"),
-		SQLiteFile: DBPath(taskDir),
+		SQLiteFile: DBPath(taskDir, taskID),
 		StartTime:  time.Now(),
 		Store:      store,
 	}, nil

@@ -13,9 +13,10 @@ import (
 	_ "github.com/mattn/go-sqlite3"
 )
 
-// DBPath 返回 SQLite 任务数据库路径：<taskDir>/sync.sqlite.db
-func DBPath(taskDir string) string {
-	return filepath.Join(taskDir, "sync.sqlite.db")
+// DBPath 返回 SQLite 任务数据库路径：<taskDir>/<taskID>_sync.sqlite.db
+// taskID 嵌入文件名，避免跨任务同名文件干扰日志排查
+func DBPath(taskDir, taskID string) string {
+	return filepath.Join(taskDir, taskID+"_sync.sqlite.db")
 }
 
 // TaskStore 封装 SQLite 任务管理
@@ -24,8 +25,8 @@ type TaskStore struct {
 }
 
 // OpenStore 打开（不存在则创建）SQLite 任务库
-func OpenStore(taskDir string) (*TaskStore, error) {
-	path := DBPath(taskDir)
+func OpenStore(taskDir, taskID string) (*TaskStore, error) {
+	path := DBPath(taskDir, taskID)
 	// WAL 模式提升并发写性能
 	dsn := path + "?_journal_mode=WAL&_busy_timeout=5000"
 	db, err := sql.Open("sqlite3", dsn)
