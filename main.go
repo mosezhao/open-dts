@@ -94,7 +94,7 @@ func main() {
 
 		fmt.Printf("  ✓ 任务号: %s\n", migTask.TaskID)
 		fmt.Printf("  ✓ 任务目录: %s\n", migTask.TaskDir)
-		fmt.Printf("  ✓ SQLite: %s\n", migTask.SQLiteFile)
+		fmt.Printf("  ✓ SQLite: %s\n", migTask.SQLiteDB)
 
 		// 计算配置哈希并写入 SQLite
 		cfgJSON, cfgHash, err := task.DumpConfigJSON(cfg)
@@ -505,7 +505,7 @@ func runTables(srcDB, tgtDB *database.Database, cfg *config.SyncConfig, migTask 
 	fmt.Println("========================================")
 	fmt.Printf(" 迁移完成！任务号: %s\n", migTask.TaskID)
 	fmt.Printf(" 任务目录: %s\n", migTask.TaskDir)
-	fmt.Printf(" SQLite: %s\n", migTask.SQLiteFile)
+	fmt.Printf(" SQLite: %s\n", migTask.SQLiteDB)
 	if totalErrLog != "" {
 		fmt.Println(" 有失败的表，可使用 -resume 继续")
 	}

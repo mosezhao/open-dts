@@ -14,9 +14,9 @@ type Task struct {
 	SQLDumpDir string
 	ReportFile string
 	LogFile    string
-	SQLiteFile string // 新增：SQLite 任务库路径
+	SQLiteDB   string // 全局 SQLite 路径 tasks/syncTask.sqlite.db
 	StartTime  time.Time
-	Store      *TaskStore // 新增：打开的 SQLite 存储
+	Store      *TaskStore
 }
 
 func GenerateTaskID() string {
@@ -37,7 +37,6 @@ func NewTask(baseDir string) (*Task, error) {
 	sqlDumpDir := filepath.Join(taskDir, "sql")
 	logFile := filepath.Join(taskDir, "run.log")
 	reportFile := filepath.Join(taskDir, "migration_report.json")
-	sqliteFile := DBPath(taskDir, taskID)
 
 	dirs := []string{taskDir, schemaDir, sqlDumpDir}
 	for _, d := range dirs {
@@ -46,7 +45,7 @@ func NewTask(baseDir string) (*Task, error) {
 		}
 	}
 
-	store, err := OpenStore(taskDir, taskID)
+	store, err := OpenStore()
 	if err != nil {
 		return nil, fmt.Errorf("failed to open task store: %w", err)
 	}
@@ -58,13 +57,13 @@ func NewTask(baseDir string) (*Task, error) {
 		SQLDumpDir: sqlDumpDir,
 		ReportFile: reportFile,
 		LogFile:    logFile,
-		SQLiteFile: sqliteFile,
+		SQLiteDB:   GlobalStorePath(),
 		StartTime:  time.Now(),
 		Store:      store,
 	}, nil
 }
 
-// OpenTaskForResume 打开已存在任务的目录 + SQLite（用于 -resume）
+// OpenTaskForResume 打开已存在任务的目录 + 全局 SQLite（用于 -resume）
 func OpenTaskForResume(baseDir, taskID string) (*Task, error) {
 	if baseDir == "" {
 		baseDir = "tasks"
@@ -73,7 +72,7 @@ func OpenTaskForResume(baseDir, taskID string) (*Task, error) {
 	if _, err := os.Stat(taskDir); err != nil {
 		return nil, fmt.Errorf("task directory %s not found: %w", taskDir, err)
 	}
-	store, err := OpenStore(taskDir, taskID)
+	store, err := OpenStore()
 	if err != nil {
 		return nil, fmt.Errorf("open task store: %w", err)
 	}
@@ -84,7 +83,7 @@ func OpenTaskForResume(baseDir, taskID string) (*Task, error) {
 		SQLDumpDir: filepath.Join(taskDir, "sql"),
 		ReportFile: filepath.Join(taskDir, "migration_report.json"),
 		LogFile:    filepath.Join(taskDir, "run.log"),
-		SQLiteFile: DBPath(taskDir, taskID),
+		SQLiteDB:   GlobalStorePath(),
 		StartTime:  time.Now(),
 		Store:      store,
 	}, nil

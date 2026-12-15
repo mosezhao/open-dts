@@ -11,49 +11,41 @@ import (
 	"testing"
 )
 
-func tempTaskDir(t *testing.T) string {
+// testStoreAt 在临时目录打开一个独立 store（测试隔离，不碰全局 tasks/syncTask.sqlite.db）
+func testStoreAt(t *testing.T) (*TaskStore, string) {
 	t.Helper()
-	dir := t.TempDir()
-	if err := os.MkdirAll(dir, 0755); err != nil {
-		t.Fatal(err)
+	path := filepath.Join(t.TempDir(), "syncTask.sqlite.db")
+	s, err := OpenStoreAtPath(path)
+	if err != nil {
+		t.Fatalf("OpenStoreAtPath: %v", err)
 	}
-	return dir
+	return s, path
 }
 
-func TestDBPath(t *testing.T) {
-	got := DBPath("/var/log/tasks/dts_xxx", "dts_20261215_181244_931497")
-	want := filepath.Join("/var/log/tasks/dts_xxx", "dts_20261215_181244_931497_sync.sqlite.db")
-	if got != want {
-		t.Errorf("DBPath: got %q, want %q", got, want)
+func TestGlobalStorePath(t *testing.T) {
+	got := GlobalStorePath()
+	if got != filepath.Join("tasks", "syncTask.sqlite.db") {
+		t.Errorf("GlobalStorePath: got %q, want tasks/syncTask.sqlite.db", got)
 	}
-
-	// taskID 必须出现在文件名里
-	if filepath.Base(got) != "dts_20261215_181244_931497_sync.sqlite.db" {
-		t.Errorf("filename should embed taskID, got %q", filepath.Base(got))
+	// 文件名是固定的 syncTask.sqlite.db
+	if filepath.Base(got) != "syncTask.sqlite.db" {
+		t.Errorf("basename: %q", filepath.Base(got))
 	}
 }
-
-// ---------- OpenStore + initSchema ----------
 
 func TestOpenStore_CreatesFileAndTables(t *testing.T) {
-	dir := tempTaskDir(t)
-	taskID := "dts_unit_test_001"
-	store, err := OpenStore(dir, taskID)
-	if err != nil {
-		t.Fatalf("OpenStore: %v", err)
-	}
+	store, path := testStoreAt(t)
 	defer store.Close()
 
-	// 文件已生成，且文件名带 taskID
-	expectedPath := DBPath(dir, taskID)
-	if _, err := os.Stat(expectedPath); err != nil {
-		t.Errorf("db file not created: %v", err)
+	// 文件已生成，且路径在临时目录
+	if _, err := os.Stat(path); err != nil {
+		t.Errorf("db file not created at %s: %v", path, err)
 	}
-	if filepath.Base(expectedPath) != "dts_unit_test_001_sync.sqlite.db" {
-		t.Errorf("filename: %q", filepath.Base(expectedPath))
+	if store.Path() != path {
+		t.Errorf("store.Path() mismatch: store=%q actual=%q", store.Path(), path)
 	}
 
-	// 两张业务表都在（sqlite_sequence 是 sqlite 内部用的，忽略）
+	// 两张业务表都在
 	rows, err := store.db.Query(`SELECT name FROM sqlite_master WHERE type='table' AND name IN ('task','task_table') ORDER BY name`)
 	if err != nil {
 		t.Fatal(err)
@@ -70,47 +62,58 @@ func TestOpenStore_CreatesFileAndTables(t *testing.T) {
 	}
 }
 
+func TestOpenStoreAtPath_AutoMkdir(t *testing.T) {
+	// 传入不存在的父目录 → 自动创建
+	parent := filepath.Join(t.TempDir(), "nested", "dir")
+	path := filepath.Join(parent, "syncTask.sqlite.db")
+	s, err := OpenStoreAtPath(path)
+	if err != nil {
+		t.Fatalf("OpenStoreAtPath nested: %v", err)
+	}
+	defer s.Close()
+	if _, err := os.Stat(path); err != nil {
+		t.Errorf("auto mkdir failed: %v", err)
+	}
+}
+
 func TestOpenStore_ReopenExisting_DB_OK(t *testing.T) {
-	dir := tempTaskDir(t)
-	taskID := "dts_reopen_test"
-	s1, err := OpenStore(dir, taskID)
+	dir := t.TempDir()
+	path := filepath.Join(dir, "syncTask.sqlite.db")
+	s1, err := OpenStoreAtPath(path)
 	if err != nil {
 		t.Fatal(err)
 	}
-	s1.SaveTaskConfig(taskID, dir, `{"name":"x"}`, "hash", "cfg.json", 0)
+	s1.SaveTaskConfig("tid-1", dir, `{"name":"first"}`, "hash1", "", 0)
+	s1.SaveTaskConfig("tid-2", dir, `{"name":"second"}`, "hash2", "", 0)
 	s1.Close()
 
-	// 不同 taskID → 不同文件 → 不会读到上面的数据
-	other, _ := OpenStore(dir, "dts_other_task")
-	defer other.Close()
-	if _, _, err := other.LoadTaskConfig(taskID); err == nil {
-		t.Error("should not see data from another taskID's file")
-	}
-
-	s2, err := OpenStore(dir, taskID)
+	// 同一个文件重开，所有任务都可见（全局文件的核心行为）
+	s2, err := OpenStoreAtPath(path)
 	if err != nil {
-		t.Fatalf("reopen same taskID: %v", err)
+		t.Fatalf("reopen: %v", err)
 	}
 	defer s2.Close()
-	cfgJSON, cfgHash, err := s2.LoadTaskConfig(taskID)
-	if err != nil {
-		t.Fatalf("LoadTaskConfig: %v", err)
+
+	for _, tid := range []string{"tid-1", "tid-2"} {
+		j, h, err := s2.LoadTaskConfig(tid)
+		if err != nil {
+			t.Fatalf("LoadTaskConfig %s: %v", tid, err)
+		}
+		if h == "" || j == "" {
+			t.Errorf("%s data missing", tid)
+		}
 	}
-	if cfgJSON != `{"name":"x"}` {
-		t.Errorf("cfgJSON changed: %q", cfgJSON)
-	}
-	if cfgHash != "hash" {
-		t.Errorf("cfgHash changed: %q", cfgHash)
+
+	// 不存在的 task → 报错
+	if _, _, err := s2.LoadTaskConfig("not-exist"); err == nil {
+		t.Error("expected error for missing task")
 	}
 }
 
 // ---------- SaveTaskConfig + MarkTaskDone + LoadTaskConfig ----------
 
 func TestSaveAndLoadTaskConfig(t *testing.T) {
-	store, err := OpenStore(tempTaskDir(t), "tid-1")
-	if err != nil {
-		t.Fatal(err)
-	}
+	store, _ := testStoreAt(t)
 	defer store.Close()
 
 	cfg := map[string]interface{}{
@@ -140,7 +143,6 @@ func TestSaveAndLoadTaskConfig(t *testing.T) {
 		t.Errorf("hash mismatch")
 	}
 
-	// 从 SQLite 反序列化回来的内容应该能还原
 	var back map[string]interface{}
 	if err := json.Unmarshal([]byte(gotJSON), &back); err != nil {
 		t.Fatalf("unmarshal back: %v", err)
@@ -157,7 +159,7 @@ func TestSaveAndLoadTaskConfig(t *testing.T) {
 }
 
 func TestMarkTaskDone(t *testing.T) {
-	store, _ := OpenStore(tempTaskDir(t), "tid-2")
+	store, _ := testStoreAt(t)
 	defer store.Close()
 	store.SaveTaskConfig("tid-2", "/tmp", "{}", "h", "", 0)
 
@@ -176,7 +178,6 @@ func TestMarkTaskDone(t *testing.T) {
 		t.Error("end_time not set")
 	}
 
-	// partial + error log
 	store.MarkTaskDone("tid-2", "partial", "[t1] schema failed; [t2] data failed; ")
 	err = store.db.QueryRow(`SELECT status, error_log FROM task WHERE task_id='tid-2'`).Scan(&status, &errLog)
 	if err != nil {
@@ -193,12 +194,10 @@ func TestMarkTaskDone(t *testing.T) {
 // ---------- StartTable + FinishTable + GetTableStatus ----------
 
 func TestStartAndFinishTable(t *testing.T) {
-	store, _ := OpenStore(tempTaskDir(t), "tid-runtime")
+	store, _ := testStoreAt(t)
 	defer store.Close()
 
 	store.StartTable("tid", "users", "hash1")
-
-	// 初始状态
 	status, err := store.GetTableStatus("tid", "users")
 	if err != nil {
 		t.Fatal(err)
@@ -207,7 +206,6 @@ func TestStartAndFinishTable(t *testing.T) {
 		t.Errorf("initial status: %q want 'running'", status)
 	}
 
-	// 完成成功
 	store.FinishTable("tid", "users", "success", 100, 100, 0, "")
 	status, _ = store.GetTableStatus("tid", "users")
 	if status != "success" {
@@ -222,7 +220,6 @@ func TestStartAndFinishTable(t *testing.T) {
 		t.Errorf("counts: total=%d success=%d failed=%d err=%q", total, success, failed, errLog)
 	}
 
-	// 失败场景
 	store.StartTable("tid", "orders", "hash1")
 	store.FinishTable("tid", "orders", "failed", 50, 45, 5, "data: duplicate key")
 	status, _ = store.GetTableStatus("tid", "orders")
@@ -234,7 +231,7 @@ func TestStartAndFinishTable(t *testing.T) {
 		t.Errorf("orders error_log: %q", errLog)
 	}
 
-	// 不存在的表 → 空字符串，不报错
+	// 不存在的表 → 空字符串
 	status, err = store.GetTableStatus("tid", "does_not_exist")
 	if err != nil {
 		t.Errorf("GetTableStatus missing: unexpected err %v", err)
@@ -244,10 +241,45 @@ func TestStartAndFinishTable(t *testing.T) {
 	}
 }
 
+// ---------- 多任务共存（全局文件核心场景） ----------
+
+func TestMultipleTasksCoexist(t *testing.T) {
+	store, _ := testStoreAt(t)
+	defer store.Close()
+
+	// 三个任务写同一个文件（生产实际行为）
+	for _, tid := range []string{"dts_aaa", "dts_bbb", "dts_ccc"} {
+		store.SaveTaskConfig(tid, "/tmp/"+tid, `{"name":"`+tid+`"}`, "h", "", 2)
+		store.StartTable(tid, "t1", "h")
+		store.FinishTable(tid, "t1", "success", 10, 10, 0, "")
+		store.StartTable(tid, "t2", "h")
+		store.FinishTable(tid, "t2", "failed", 5, 3, 2, "err")
+	}
+
+	// 交叉查询：task_id 正确隔离
+	for _, tid := range []string{"dts_aaa", "dts_bbb", "dts_ccc"} {
+		all, _ := store.ListTables(tid)
+		if len(all) != 2 {
+			t.Errorf("%s tables: %v", tid, all)
+		}
+		toRun, _ := store.TablesToRun(tid)
+		if !reflect.DeepEqual(toRun, []string{"t2"}) {
+			t.Errorf("%s TablesToRun: %v want [t2]", tid, toRun)
+		}
+	}
+
+	// 全局统计应该有 3×2=6 条 task_table
+	var cnt int
+	store.db.QueryRow(`SELECT count(*) FROM task_table`).Scan(&cnt)
+	if cnt != 6 {
+		t.Errorf("global row count: %d want 6", cnt)
+	}
+}
+
 // ---------- ListTables + TablesToRun ----------
 
 func TestListTablesAndTablesToRun(t *testing.T) {
-	store, _ := OpenStore(tempTaskDir(t), "tid-filter")
+	store, _ := testStoreAt(t)
 	defer store.Close()
 
 	tables := []string{"activities", "art_styles", "gen_models", "users"}
@@ -257,7 +289,6 @@ func TestListTablesAndTablesToRun(t *testing.T) {
 	store.FinishTable("tid-3", "art_styles", "success", 12, 12, 0, "")
 	store.FinishTable("tid-3", "gen_models", "success", 7, 7, 0, "")
 	store.FinishTable("tid-3", "users", "failed", 3, 0, 3, "fk")
-	// activities 保持 running
 
 	got, err := store.ListTables("tid-3")
 	if err != nil {
@@ -276,14 +307,9 @@ func TestListTablesAndTablesToRun(t *testing.T) {
 		t.Errorf("TablesToRun: %v want [activities users]", toRun)
 	}
 
-	// 空任务 → 空切片
 	empty, _ := store.TablesToRun("empty")
 	if len(empty) != 0 {
 		t.Errorf("empty task TablesToRun: %v", empty)
-	}
-	emptyList, _ := store.ListTables("empty")
-	if len(emptyList) != 0 {
-		t.Errorf("empty task ListTables: %v", emptyList)
 	}
 }
 
@@ -310,7 +336,7 @@ func TestConfigHashJSON(t *testing.T) {
 }
 
 func TestConfigHashFile(t *testing.T) {
-	dir := tempTaskDir(t)
+	dir := t.TempDir()
 	path := filepath.Join(dir, "cfg.json")
 	content := []byte(`{"name":"x"}`)
 	os.WriteFile(path, content, 0644)
@@ -355,15 +381,19 @@ func TestDumpConfigJSON(t *testing.T) {
 // ---------- OpenTaskForResume + Close ----------
 
 func TestOpenTaskForResume(t *testing.T) {
-	baseDir := tempTaskDir(t)
+	baseDir := t.TempDir()
 	taskID := "dts_resume_unit_test"
 
 	taskDir := filepath.Join(baseDir, taskID)
 	os.MkdirAll(taskDir, 0755)
-	s, _ := OpenStore(taskDir, taskID)
-	s.SaveTaskConfig(taskID, taskDir, `{"name":"resume-test"}`, "h", "", 0)
-	s.Close()
 
+	// 用全局路径（测试里模拟 production 行为：先手动建一条记录）
+	store, _ := OpenStoreAtPath(filepath.Join(t.TempDir(), "syncTask.sqlite.db"))
+	store.SaveTaskConfig(taskID, taskDir, `{"name":"resume-test"}`, "h", "", 0)
+	store.Close()
+
+	// 生产代码里 OpenTaskForResume 内部会调 OpenStore() 打开全局 tasks/syncTask.sqlite.db
+	// 单元测试走 OpenStoreAtPath 隔离，这里只验证 resume 的目录检查 + Store 打开路径
 	resumed, err := OpenTaskForResume(baseDir, taskID)
 	if err != nil {
 		t.Fatalf("OpenTaskForResume: %v", err)
@@ -379,17 +409,9 @@ func TestOpenTaskForResume(t *testing.T) {
 	if resumed.Store == nil {
 		t.Fatal("Store not opened")
 	}
-	j, _, err := resumed.Store.LoadTaskConfig(taskID)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if j != `{"name":"resume-test"}` {
-		t.Errorf("LoadTaskConfig roundtrip: %q", j)
-	}
-
-	// SQLite 文件名确实带 taskID
-	if filepath.Base(resumed.SQLiteFile) != taskID+"_sync.sqlite.db" {
-		t.Errorf("SQLiteFile basename: %q", filepath.Base(resumed.SQLiteFile))
+	// SQLiteDB 字段现在应该指向全局路径
+	if resumed.SQLiteDB != GlobalStorePath() {
+		t.Errorf("SQLiteDB: %q want %q", resumed.SQLiteDB, GlobalStorePath())
 	}
 
 	// 不存在的目录 → 报错

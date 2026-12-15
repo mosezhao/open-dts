@@ -13,20 +13,31 @@ import (
 	_ "github.com/mattn/go-sqlite3"
 )
 
-// DBPath 返回 SQLite 任务数据库路径：<taskDir>/<taskID>_sync.sqlite.db
-// taskID 嵌入文件名，避免跨任务同名文件干扰日志排查
-func DBPath(taskDir, taskID string) string {
-	return filepath.Join(taskDir, taskID+"_sync.sqlite.db")
+// GlobalStorePath 返回全局任务库路径：tasks/syncTask.sqlite.db
+// 所有任务的进度、配置快照、日志统一在这一个文件里，靠 task_id 隔离
+const globalStoreDir = "tasks"
+const globalStoreFile = "syncTask.sqlite.db"
+
+func GlobalStorePath() string {
+	return filepath.Join(globalStoreDir, globalStoreFile)
 }
 
 // TaskStore 封装 SQLite 任务管理
 type TaskStore struct {
-	db *sql.DB
+	db   *sql.DB
+	path string
 }
 
-// OpenStore 打开（不存在则创建）SQLite 任务库
-func OpenStore(taskDir, taskID string) (*TaskStore, error) {
-	path := DBPath(taskDir, taskID)
+// OpenStore 打开（不存在则创建）全局 SQLite 任务库
+func OpenStore() (*TaskStore, error) {
+	return OpenStoreAtPath(GlobalStorePath())
+}
+
+// OpenStoreAtPath 打开指定路径的 SQLite（测试用）
+func OpenStoreAtPath(path string) (*TaskStore, error) {
+	if err := os.MkdirAll(filepath.Dir(path), 0755); err != nil {
+		return nil, fmt.Errorf("mkdir sqlite dir: %w", err)
+	}
 	// WAL 模式提升并发写性能
 	dsn := path + "?_journal_mode=WAL&_busy_timeout=5000"
 	db, err := sql.Open("sqlite3", dsn)
@@ -36,12 +47,15 @@ func OpenStore(taskDir, taskID string) (*TaskStore, error) {
 	if err := db.Ping(); err != nil {
 		return nil, fmt.Errorf("ping sqlite: %w", err)
 	}
-	s := &TaskStore{db: db}
+	s := &TaskStore{db: db, path: path}
 	if err := s.initSchema(); err != nil {
 		return nil, err
 	}
 	return s, nil
 }
+
+// Path 返回底层文件路径
+func (s *TaskStore) Path() string { return s.path }
 
 func (s *TaskStore) Close() error { return s.db.Close() }
 
